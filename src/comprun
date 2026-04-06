@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# Starter variables
+#Java File Counter
+numJava=0;
+#Class File Counter
+numClass=0;
+#Compilation status flag (1 = success, 0 = failure)
+compileStatus=1;
+#Driver status flag (1 = exists, 0 = failed to find)
+driverExist=1;
+
+# Checks for a command line argument for the class name to run, and varifies its existence.
+if [ $1 ]; then className=$1; else driverExist=0; fi
+if [ ! -f "$className.java" ] && [ $1 ] && [ $1 != "exit" ];
+  then echo "Class file $className.java does not exist. Please try again.";
+       driverExist=0;
+fi
+# Announces either the class to be run or that the program will exit after compilation
+if [[ $1 ]] && [ $1 != "exit" ]; then echo $className; else echo "Exiting after compilation."; fi
+# Compilation process: compiles each Java file in the current directory, counts the number of Java and class files, and reports the results.
+if [ $(ls ./*.java 2> /dev/null | wc -l ) -ne 0 ]; then
+  for file in *.java;
+    do if [[ "$file" != "$className.java" ]]; then
+        echo -ne $(basename "$file")":\t";
+        compileOutput="\n$(javac "$file" 2>&1)\n";
+        if [[ $? -ne 0 ]]; then
+          compileStatus=0
+          echo "compile failed"
+          echo -e "$compileOutput"
+        else echo "Compilation successful"; fi
+      fi
+      ((numJava++));
+  done
+  if [[ -n "$className" && -f "$className.java" && $compileStatus == 1 && $className != "exit" ]]; then
+    echo -ne "$className.java:\t";
+    compileOutput="\n $(javac "$className.java" 2>&1) \n"
+    if [ $? -ne 0 ]; then compileStatus=0;  fi
+    if [ $compileStatus == 0 ]; then echo "compile failed"; echo -e "$compileOutput"; else echo "Compilation successful"; fi
+  elif [[ -n "$className" && $className != "exit" ]]; then echo "$className.java: Compilation skipped"; fi
+  for file in ./*;
+    do if [[ "$file" == *.class ]];
+        then ((numClass++));
+       fi
+  done
+else echo "No java files in current directory"; exit 1;
+fi
+
+# Checks that all Java files compiled successfully into class files.
+if [[ $numJava -eq $numClass ]];
+  then echo "All Java files compiled successfully: $numClass files.";
+else echo "Compilation error: $numJava Java files, but only $numClass class files.";
+fi
+
+echo "Listing compiled files:" && ls *.class;
+
+echo "Compilation Time:" $(date)
+
+# Execution process: prompts the user for a class name if not provided, verifies its existence, and runs the specified class if compilation was successful.
+while [ $compileStatus == 1 ];
+  do if [[ ! $className || $driverExist == 0 ]]; then read -p "What class to run? " className; fi
+    if [[ "$className" == "exit" ]]; then exit 0; fi
+    if [[ ! -f "$className.class" ]];
+      then echo "Class file $className.class does not exist. Please try again.";
+    fi
+    if [[ -f "$className.class" ]];
+      then echo -e "\nRunning class $className:\n"; 
+        break;
+    fi
+done
+
+if [ $compileStatus == 0 ]; then echo "Some files failed to compile."; else echo -e "All files compiled successfully\n"; fi
+# Runs the specified class if compilation was successful.
+if [ $compileStatus == 1 ]; 
+  then java $className ${@:2};
+    if [ $? -ne 0 ];
+     then echo -e "\nClass \"$className\" failed to run";
+    else echo -e "\n$className sucessfully run";
+    fi
+fi
+
+echo "Execution finished.";
