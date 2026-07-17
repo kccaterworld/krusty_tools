@@ -344,14 +344,7 @@ impl HttpServer {
     }
 
     fn execute_js(&self, mut stream: TcpStream, path: &Path, query_string: &str) {
-        let path_str = if path.is_absolute() {
-            path.to_string_lossy().to_string()
-        } else {
-            std::env::current_dir()
-                .ok()
-                .map(|cwd| cwd.join(path).to_string_lossy().to_string())
-                .unwrap_or_else(|| path.to_string_lossy().to_string())
-        };
+        let path_str = path.to_string_lossy().to_string();
         let _file_stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("script");
         let file_dir = path.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
 
@@ -699,12 +692,7 @@ impl HttpServer {
 
     fn send_static_file(&self, mut stream: TcpStream, path: &Path) {
         if let Ok(contents) = fs::read(path) {
-            let base_content_type = Self::content_type(path);
-            let content_type = if base_content_type == "text/html" || base_content_type == "text/css" || base_content_type == "text/javascript" {
-                format!("{}; charset=utf-8", base_content_type)
-            } else {
-                base_content_type.to_string()
-            };
+            let content_type = Self::content_type(path);
             let response_headers = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nAccess-Control-Allow-Origin: *\r\n\r\n",
                 content_type, contents.len()
