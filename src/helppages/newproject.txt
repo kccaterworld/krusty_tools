@@ -1,0 +1,46 @@
+NEW PROJECT
+===========
+
+Creates a new project with boilerplate code for the specified language.
+
+USAGE
+-----
+  krusty new-project <file_name> <language> [init_func]
+
+  If init_func is not specified, no function will be created.
+  If init_func is "0" or "1", it will be treated as a boolean flag.
+
+OPTIONS
+-------
+  -h, --help
+      Show this help message
+
+ARGUMENTS
+---------
+  <file_name>     Name of the main file to create (without extension)
+  <language>      Programming language for the project
+  [init_func]     Initial function name or boolean flag (optional)
+
+EXAMPLES
+--------
+  krusty new-project MyClass java main
+      Create a Java project with a main() function
+
+  krusty new-project app python
+      Create a Python project without a main function
+
+  krusty new-project lib rust 1
+      Create a Rust library project
+
+SUPPORTED LANGUAGES
+-------------------
+  java       - Creates a Java class with main method
+  rust       - Creates a Rust project with Cargo.toml
+  python     - Creates a Python script
+
+NOTES
+-----
+- For Java, creates a .java file with package declaration and main method
+- For Rust, creates a complete Cargo project structure
+- For Python, creates a .py file with optional main guard
+- The init_func parameter is optional and language-specific

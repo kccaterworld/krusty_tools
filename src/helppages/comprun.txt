@@ -1,0 +1,46 @@
+COMPILE AND RUN
+===============
+
+Compiles and runs code in the current directory or specified directory.
+
+USAGE
+-----
+  krusty comprun <language> <run_file> [dir] [args...]
+
+  If dir is not specified, uses current directory
+
+OPTIONS
+-------
+  -h, --help
+      Show this help message
+
+ARGUMENTS
+---------
+  <language>      Programming language (java, rust, python, etc.)
+  <run_file>      Name of the file to compile and run (without extension)
+  [dir]           Directory containing the source files (default: current directory)
+  [args...]       Additional arguments to pass to the program
+
+EXAMPLES
+--------
+  krusty comprun java Main .
+      Compile and run Main.java in current directory
+
+  krusty comprun java Main src arg1 arg2
+      Compile and run Main.java in src/ directory with arguments arg1 arg2
+
+  krusty comprun rust main .
+      Compile and run main.rs in current directory
+
+SUPPORTED LANGUAGES
+-------------------
+  java       - Compiles .java files and runs the main class
+  rust       - Compiles .rs files using cargo or rustc
+  python     - Runs .py files directly (no compilation needed)
+
+NOTES
+-----
+- For Java, the run_file should be the class name without .java extension
+- For Rust, the run_file should match the binary name in Cargo.toml
+- Additional arguments are passed directly to the compiled program
+- The compiler must be installed and available in PATH

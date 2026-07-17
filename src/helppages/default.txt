@@ -1,0 +1,66 @@
+KRUSTY TOOLS
+============
+
+A collection of utilities for developers.
+
+USAGE
+-----
+  krusty [OPTIONS]
+  krusty [COMMAND] [ARGS]
+
+OPTIONS
+-------
+  -h, --help
+      Show this help message
+  -f, --file
+      Filename
+  -a, --args
+      Arguments
+
+COMMANDS
+--------
+  comprun <language> <run_file> [dir] [args...]
+      Compiles and runs code in the current or specified directory
+
+  new-project <file_name> <language> [init_func]
+      Creates a new project with boilerplate code
+
+  http [PORT] [-d DIRECTORY]
+      Starts a lightweight HTTP server with JS and SSI support
+
+  ketch
+      Interactive file downloader with progress tracking
+
+EXAMPLES
+--------
+  krusty comprun java Main .
+      Compile and run a Java program
+
+  krusty new-project MyApp python
+      Create a new Python project
+
+  krusty http 8080
+      Start HTTP server on port 8080
+
+  krusty http -d C:\www 3000
+      Start HTTP server serving C:\www on port 3000
+
+GETTING HELP
+------------
+  krusty --help
+      Show this help message
+
+  krusty <command> --help
+      Show help for a specific command
+
+  krusty comprun --help
+      Show help for comprun command
+
+  krusty new-project --help
+      Show help for new-project command
+
+  krusty http --help
+      Show help for HTTP server
+
+For more information on a specific command, use:
+  krusty <command> --help

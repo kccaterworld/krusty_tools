@@ -1,0 +1,136 @@
+HTTP SERVER
+===========
+
+A lightweight HTTP server with support for static files, JavaScript execution, and Apache-style Server Side Includes.
+
+USAGE
+-----
+  krusty http [OPTIONS] [PORT]
+
+  If PORT is not specified, defaults to 8080
+
+OPTIONS
+-------
+  -d, --directory <DIR>     Root directory to serve (default: current directory)
+  -p, --public              Bind to all interfaces (allows access from other devices)
+  -h, --help                Show this help message
+
+EXAMPLES
+--------
+  krusty http                  Serve current directory on port 8080
+  krusty http 3000             Serve on port 3000
+  krusty http -d C:\www 8080   Serve C:\www on port 8080
+  krusty http -p 8080          Serve publicly on all network interfaces
+
+FEATURES
+--------
+
+Static File Serving
+  - Serves HTML, CSS, JavaScript, images, and other static files
+  - Automatic MIME type detection based on file extension
+  - Directory listings with styled HTML when no index file is present
+  - Supports common index files: index.html, index.htm, index.shtml
+
+JavaScript Execution (CGI-like)
+  - .js files are executed via Node.js
+  - Receives HTTP environment variables (REQUEST_METHOD, QUERY_STRING, etc.)
+  - Outputs are parsed for HTML content type
+  - Falls back to static serving if Node.js is not installed
+
+Apache-style Server Side Includes (SSI)
+  - Processed in .shtml files
+  - Supported directives:
+    * <!--#include file="header.html" -->     Include another file
+    * <!--#echo var="QUERY_STRING" -->         Print environment variable
+    * <!--#set var="name" value="content" -->  Set a variable
+    * <!--#exec cmd="command" -->              Execute shell command
+    * <!--#fsize file="doc.txt" -->            Show file size
+    * <!--#flastmod file="doc.txt" -->         Show last modified date
+    * <!--#printenv -->                        Print all environment variables
+    * <!--#config errmsg="Custom error" -->    Configure SSI error messages
+
+Shebang Script Execution
+  - Scripts with shebang (#!) are executed with their specified interpreter
+  - Automatically detects if output is HTML and sets correct Content-Type
+  - Graceful fallback: if interpreter is not found, displays file as plain text
+  - Supports any interpreter available on the system (python, bash, perl, etc.)
+
+Directory Listings
+  - Automatically generated when no index file exists
+  - Folders listed first, then files (alphabetically sorted)
+  - Shows file sizes and modification dates
+  - Styled with embedded CSS for clean presentation
+
+MIME TYPES
+----------
+  .html  .htm   → text/html
+  .css   → text/css
+  .js    → application/javascript
+  .json  → application/json
+  .png   → image/png
+  .jpg   .jpeg  → image/jpeg
+  .gif   → image/gif
+  .svg   → image/svg+xml
+  .ico   → image/x-icon
+  .txt   → text/plain
+  .xml   → application/xml
+  .pdf   → application/pdf
+  .zip   → application/zip
+  .tar   .gz     → application/gzip
+  .bat   .cmd   → application/octet-stream
+  All others → text/plain
+
+ENVIRONMENT VARIABLES
+---------------------
+When executing scripts (JS or shebang), the following variables are set:
+  REQUEST_METHOD    HTTP method (GET, POST, etc.)
+  QUERY_STRING      URL query parameters
+  SCRIPT_FILENAME   Path to the script being executed
+  SERVER_NAME       Server hostname
+  SERVER_PORT       Server port number
+  SERVER_PROTOCOL   HTTP protocol version
+  REMOTE_ADDR       Client IP address
+  HTTP_HOST         Host header value
+  HTTP_USER_AGENT   User-Agent header
+  HTTP_ACCEPT       Accept header
+  HTTP_ACCEPT_LANGUAGE  Accept-Language header
+  HTTP_COOKIE       Cookie header
+  HTTP_REFERER      Referer header
+
+EXAMPLES
+--------
+
+JavaScript Example (test.js):
+  // Output HTML
+  console.log("Content-Type: text/html");
+  console.log("");
+  console.log("<h1>Hello from JavaScript!</h1>");
+
+SSI Example (index.shtml):
+  <!--#include file="header.html" -->
+  <h1>Welcome</h1>
+  <!--#echo var="QUERY_STRING" -->
+  <!--#fsize file="document.pdf" -->
+
+Shebang Script Example (script.py):
+  #!/usr/bin/env python3
+  print("Content-Type: text/html")
+  print()
+  print("<h1>Hello from Python!</h1>")
+
+INTERACTIVE COMMANDS
+--------------------
+While the server is running, you can type these commands:
+  exit, quit    - Stop the server
+  pause         - Pause accepting new connections
+  resume        - Resume accepting connections
+  status        - Show server status (running/paused and address)
+  help          - Show available commands
+
+NOTES
+-----
+- Scripts are executed with a 5-second timeout
+- Maximum request line size: 8KB
+- Maximum header size: 16KB
+- Server runs until manually stopped (Ctrl+C or 'exit' command)
+- All file paths are resolved relative to the serving directory
