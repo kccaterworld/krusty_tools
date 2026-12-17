@@ -1,0 +1,12 @@
+Usage:  comprun <language> <run_file> [dir] [args...]
+
+Options:
+    -h, --help
+        Show this help message
+    [COMMAND] -h, [COMMAND] --help
+        Shows the help message for the given command
+    -a, --args
+
+
+Example: comprun java Main . arg1 arg2
+Supported language(s): java

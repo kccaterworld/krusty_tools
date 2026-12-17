@@ -1,0 +1,5 @@
+Usage: new-project <file_name> <language> [init_func]
+Example: new-project MyClass java main
+Supported languages: java, rust, python
+init_func will be 'main' if a function name is not provided.
+If not provided, no function will be created.

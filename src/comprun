@@ -57,26 +57,34 @@ echo "Listing compiled files:" && ls *.class;
 echo "Compilation Time:" $(date)
 
 # Execution process: prompts the user for a class name if not provided, verifies its existence, and runs the specified class if compilation was successful.
-while [ $compileStatus == 1 ];
-  do if [[ ! $className || $driverExist == 0 ]]; then read -p "What class to run? " className; fi
-    if [[ "$className" == "exit" ]]; then exit 0; fi
-    if [[ ! -f "$className.class" ]];
-      then echo "Class file $className.class does not exist. Please try again.";
-    fi
-    if [[ -f "$className.class" ]];
-      then echo -e "\nRunning class $className:\n"; 
-        break;
-    fi
+while [ $compileStatus == 1 ]; do
+  if [[ ! $className || $driverExist == 0 ]]; then
+    read -p "What class to run? " className;
+  fi
+  if [[ "$className" == "exit" ]]; then
+    exit 0;
+  fi
+  if [[ ! -f "$className.class" ]]; then
+    echo "Class file $className.class does not exist. Please try again.";
+  fi
+  if [[ -f "$className.class" ]]; then
+    echo -e "\nRunning class $className:\n"; 
+    break;
+  fi
 done
 
-if [ $compileStatus == 0 ]; then echo "Some files failed to compile."; else echo -e "All files compiled successfully\n"; fi
+if [ $compileStatus == 0 ]; then
+  echo "Some files failed to compile.";
+else
+  echo -e "All files compiled successfully\n";
+fi
 # Runs the specified class if compilation was successful.
-if [ $compileStatus == 1 ]; 
-  then java $className ${@:2};
-    if [ $? -ne 0 ];
-     then echo -e "\nClass \"$className\" failed to run";
-    else echo -e "\n$className sucessfully run";
-    fi
+if [ $compileStatus == 1 ];  then
+  java $className ${@:2};
+  if [ $? -ne 0 ]; then
+    echo -e "\nClass \"$className\" failed to run";
+  else echo -e "\n$className sucessfully run";
+  fi
 fi
 
 echo "Execution finished.";

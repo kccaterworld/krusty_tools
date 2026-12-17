@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bash Scripts - krusty_tools HTTP Showcase</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div id="navbar-placeholder"></div>
+
+    <main>
+        <section class="page-hero">
+            <div class="hero-content">
+                <h1>💻 Bash Scripts</h1>
+                <p class="subtitle">Server-side shell script execution via krusty_tools HTTP</p>
+                <div class="badges">
+                    <span class="badge">Bash CGI</span>
+                    <span class="badge">Shell Scripts</span>
+                    <span class="badge">System Commands</span>
+                </div>
+                <div class="server-status">
+                    <span class="status-indicator online"></span>
+                    <span>Executed via krusty_tools HTTP shebang support</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="card">
+                <h2>About This Page</h2>
+                <p>krusty_tools HTTP supports executing shell scripts with shebang (<code>#!/bin/bash</code>) lines. This page demonstrates various bash scripts that run server-side and generate dynamic content.</p>
+            </div>
+
+            <div class="card">
+                <h2>System Information</h2>
+                <p>Click the button to get current system info via a bash script:</p>
+                <button class="btn" id="getSysInfo">Get System Info</button>
+                <div class="output-box" id="sysInfoOutput">
+                    <pre>Click the button above to fetch system information...</pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Interactive Command Runner</h2>
+                <p>Run a safe bash command on the server (read-only commands only):</p>
+                <div class="input-group">
+                    <select id="bashCommand" class="builder-input" style="width: 300px;">
+                        <option value="date">Show current date and time</option>
+                        <option value="whoami">Show current user</option>
+                        <option value="hostname">Show hostname</option>
+                        <option value="uptime">Show system uptime</option>
+                        <option value="uname -a">Show OS info</option>
+                        <option value="df -h">Show disk usage</option>
+                        <option value="free -h">Show memory usage</option>
+                        <option value="ls -la">List files in directory</option>
+                    </select>
+                    <button class="btn" id="runBashCmd">Run Command</button>
+                </div>
+                <div class="output-box" id="bashOutput">
+                    <pre>Select a command and click "Run Command"...</pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Example Bash Script</h2>
+                <p>Here's a sample bash script that could be served by krusty_tools HTTP:</p>
+                <div class="code-block">
+                    <pre><code>#!/bin/bash
+# system_info.sh - CGI script for krusty_tools HTTP
+echo "Content-Type: text/html"
+echo ""
+
+echo "&lt;h1&gt;System Information&lt;/h1&gt;"
+echo "&lt;table class='sat-table'&gt;"
+echo "&lt;tr&gt;&lt;th&gt;Property&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;/tr&gt;"
+echo "&lt;tr&gt;&lt;td&gt;Date&lt;/td&gt;&lt;td&gt;$(date)&lt;/td&gt;&lt;/tr&gt;"
+echo "&lt;tr&gt;&lt;td&gt;Hostname&lt;/td&gt;&lt;td&gt;$(hostname)&lt;/td&gt;&lt;/tr&gt;"
+echo "&lt;tr&gt;&lt;td&gt;Uptime&lt;/td&gt;&lt;td&gt;$(uptime)&lt;/td&gt;&lt;/tr&gt;"
+echo "&lt;tr&gt;&lt;td&gt;OS&lt;/td&gt;&lt;td&gt;$(uname -a)&lt;/td&gt;&lt;/tr&gt;"
+echo "&lt;/table&gt;"</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Built with Rust 🦀 | Powered by krusty_tools HTTP Server</p>
+        <p class="footer-joke">"Why did the bash script break up with Python? Too many dependencies and not enough shell."</p>
+    </footer>
+</body>
+</html>

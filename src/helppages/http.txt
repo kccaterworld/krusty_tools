@@ -1,0 +1,136 @@
+HTTP SERVER
+===========
+
+A lightweight HTTP server with support for static files, JavaScript execution, and Apache-style Server Side Includes.
+
+USAGE
+-----
+  krusty http [OPTIONS] [PORT]
+
+  If PORT is not specified, defaults to 8080
+
+OPTIONS
+-------
+  -d, --directory <DIR>     Root directory to serve (default: current directory)
+  -p, --public              Bind to all interfaces (allows access from other devices)
+  -h, --help                Show this help message
+
+EXAMPLES
+--------
+  krusty http                  Serve current directory on port 8080
+  krusty http 3000             Serve on port 3000
+  krusty http -d C:\www 8080   Serve C:\www on port 8080
+  krusty http -p 8080          Serve publicly on all network interfaces
+
+FEATURES
+--------
+
+Static File Serving
+  - Serves HTML, CSS, JavaScript, images, and other static files
+  - Automatic MIME type detection based on file extension
+  - Directory listings with styled HTML when no index file is present
+  - Supports common index files: index.shtml, index.html, index.htm, index.js
+
+JavaScript Execution (CGI-like)
+  - .js files are executed via Node.js
+  - Receives CGI environment variables (see ENVIRONMENT VARIABLES)
+  - Outputs are parsed for HTML content type
+  - Falls back to static serving if Node.js is not installed or the script fails
+
+Apache-style Server Side Includes (SSI)
+  - Processed in .shtml files
+  - Supported directives:
+    * <!--#include file="header.html" -->     Include a file (relative to the page)
+    * <!--#include virtual="/header.html" --> Include a file (relative to the root)
+    * <!--#echo var="DOCUMENT_NAME" -->        Print an SSI variable
+    * <!--#set var="name" value="content" -->  Set a variable
+    * <!--#exec cmd="command" -->              Execute shell command
+    * <!--#exec cgi="/script.sh" -->           Execute a script under the root
+    * <!--#fsize file="doc.txt" -->            Show file size
+    * <!--#flastmod file="doc.txt" -->         Show last modified time (Unix timestamp)
+    * <!--#printenv -->                        Print all SSI variables
+    * <!--#config ... -->                      Accepted but ignored
+  - Built-in variables: DATE_LOCAL, DATE_GMT, DOCUMENT_NAME, DOCUMENT_URI, LAST_MODIFIED
+
+Shebang Script Execution
+  - Scripts with shebang (#!) are executed with their specified interpreter
+  - Automatically detects if output is HTML and sets correct Content-Type
+  - Graceful fallback: if interpreter is not found, displays file as plain text
+  - Supports any interpreter available on the system (python, bash, perl, etc.)
+
+Directory Listings
+  - Automatically generated when no index file exists
+  - Folders listed first, then files (alphabetically sorted)
+  - Styled with embedded CSS for clean presentation
+
+MIME TYPES
+----------
+  .html  .htm  .shtml  → text/html
+  .css   → text/css
+  .js    → text/javascript
+  .json  → application/json
+  .png   → image/png
+  .jpg   .jpeg  → image/jpeg
+  .gif   → image/gif
+  .svg   → image/svg+xml
+  .ico   → image/x-icon
+  .xml   → application/xml
+  .pdf   → application/pdf
+  .zip   → application/zip
+  .woff2 → font/woff2
+  .woff  → font/woff
+  .ttf   → font/ttf
+  .wasm  → application/wasm
+  .glb   .gltf  → model/gltf-binary
+  All others → text/plain
+
+ENVIRONMENT VARIABLES
+---------------------
+When executing scripts (JS or shebang), the following variables are set:
+  REQUEST_METHOD    Always GET
+  QUERY_STRING      URL query parameters
+  QUERY_<NAME>      Each query parameter, uppercased (JS only)
+  REQUEST_URI       Requested path and query
+  SCRIPT_NAME       Path of the script
+  SCRIPT_FILENAME   Path to the script being executed
+  DOCUMENT_ROOT     Root directory being served
+  GATEWAY_INTERFACE CGI/1.1
+  SERVER_SOFTWARE   KrustyHTTP/0.1
+  SERVER_NAME       localhost
+  SERVER_PORT       Server port number
+
+EXAMPLES
+--------
+
+JavaScript Example (test.js):
+  // Output HTML
+  console.log("Content-Type: text/html");
+  console.log("");
+  console.log("<h1>Hello from JavaScript!</h1>");
+
+SSI Example (index.shtml):
+  <!--#include file="header.html" -->
+  <h1>Welcome</h1>
+  <!--#echo var="DOCUMENT_NAME" -->
+  <!--#fsize file="document.pdf" -->
+
+Shebang Script Example (script.py):
+  #!/usr/bin/env python3
+  print("Content-Type: text/html")
+  print()
+  print("<h1>Hello from Python!</h1>")
+
+INTERACTIVE COMMANDS
+--------------------
+While the server is running, you can type these commands:
+  exit, quit    - Stop the server
+  pause         - Hold incoming requests until resumed
+  resume        - Resume serving requests
+  status        - Show server status (running/paused and address)
+  help          - Show available commands
+
+NOTES
+-----
+- Requests are handled one at a time; a slow script delays other requests
+- Server runs until manually stopped (Ctrl+C or 'exit' command)
+- All file paths are resolved relative to the serving directory
