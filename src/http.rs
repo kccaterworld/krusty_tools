@@ -1,7 +1,7 @@
 use std::io::{prelude::*, BufReader};
 use std::net::{TcpListener, TcpStream};
 use std::path::{PathBuf, Path};
-use std::process::{Command, Stdio, exit};
+use std::process::{Command, Stdio};
 use std::fs;
 use std::time::SystemTime;
 use std::collections::HashMap;
@@ -22,7 +22,8 @@ impl HttpServer {
         Self {
             address: format!("{}:{}", host, port),
             listener: None,
-            directory: PathBuf::from(directory),
+            // Absolute so script paths still resolve after Command::current_dir changes the cwd
+            directory: std::path::absolute(directory).unwrap_or_else(|_| PathBuf::from(directory)),
             running: Arc::new(AtomicBool::new(false)),
             paused: Arc::new(AtomicBool::new(false)),
         }
@@ -40,6 +41,9 @@ impl HttpServer {
         let running = self.running.clone();
         let paused = self.paused.clone();
         let address = self.address.clone();
+        // The accept loop blocks until a connection arrives, so on exit we connect to
+        // ourselves to wake it. 0.0.0.0 can't be connected to on Windows, so use loopback.
+        let wake_address = self.address.replacen("0.0.0.0", "127.0.0.1", 1);
 
         thread::spawn(move || {
             let stdin = std::io::stdin();
@@ -48,7 +52,8 @@ impl HttpServer {
 
             while running.load(Ordering::SeqCst) {
                 input.clear();
-                if handle.read_line(&mut input).is_err() {
+                // Ok(0) means stdin closed (e.g. run in the background); stop reading commands
+                if matches!(handle.read_line(&mut input), Ok(0) | Err(_)) {
                     break;
                 }
                 let cmd = input.trim().to_lowercase();
@@ -57,13 +62,14 @@ impl HttpServer {
                     "exit" | "quit" => {
                         println!("\nShutting down server...");
                         running.store(false, Ordering::SeqCst);
+                        let _ = TcpStream::connect(&wake_address);
                         break;
                     }
                     "pause" => {
                         if paused.load(Ordering::SeqCst) {
                             println!("Server is already paused");
                         } else {
-                            println!("Server paused. Use 'resume' to continue.");
+                            println!("Server paused. Requests will be held until 'resume'.");
                             paused.store(true, Ordering::SeqCst);
                         }
                     }
@@ -82,8 +88,8 @@ impl HttpServer {
                     "help" => {
                         println!("Available commands:");
                         println!("  exit, quit  - Stop the server");
-                        println!("  pause       - Pause accepting new connections");
-                        println!("  resume      - Resume accepting connections");
+                        println!("  pause       - Hold incoming requests until resumed");
+                        println!("  resume      - Resume serving requests");
                         println!("  status      - Show server status");
                         println!("  help        - Show this help message");
                     }
@@ -95,13 +101,13 @@ impl HttpServer {
 
         if let Some(ref listener) = self.listener {
             for stream in listener.incoming() {
-                if !self.running.load(Ordering::SeqCst) {
-                    break;
+                // Hold the connection while paused instead of dropping it
+                while self.paused.load(Ordering::SeqCst) && self.running.load(Ordering::SeqCst) {
+                    thread::sleep(std::time::Duration::from_millis(100));
                 }
 
-                if self.paused.load(Ordering::SeqCst) {
-                    std::thread::sleep(std::time::Duration::from_millis(100));
-                    continue;
+                if !self.running.load(Ordering::SeqCst) {
+                    break;
                 }
 
                 match stream {
@@ -217,20 +223,22 @@ impl HttpServer {
         let path_str = path.to_string_lossy().to_string();
         let file_dir = path.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
 
+        let script_name = self.url_path(path);
+
         let mut cmd = Command::new(interpreter.unwrap());
         cmd.arg(&path_str)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .env("REQUEST_METHOD", "GET")
             .env("QUERY_STRING", query_string)
-            .env("SCRIPT_NAME", format!("/{}", path_str))
+            .env("SCRIPT_NAME", &script_name)
             .env("SCRIPT_FILENAME", &path_str)
             .env("DOCUMENT_ROOT", self.directory.to_string_lossy().to_string())
             .env("GATEWAY_INTERFACE", "CGI/1.1")
             .env("SERVER_SOFTWARE", "KrustyHTTP/0.1")
             .env("SERVER_NAME", "localhost")
             .env("SERVER_PORT", self.address.split(':').nth(1).unwrap_or("8080"))
-            .env("REQUEST_URI", format!("/{}?{}", path_str, query_string));
+            .env("REQUEST_URI", Self::request_uri(&script_name, query_string));
 
         if !file_dir.is_empty() { cmd.current_dir(&file_dir); }
 
@@ -274,6 +282,16 @@ impl HttpServer {
                 self.send_static_file(stream, path);
             }
         }
+    }
+
+    /// URL path of a file under the served directory, e.g. "/img/logo.png"
+    fn url_path(&self, path: &Path) -> String {
+        let rel = path.strip_prefix(&self.directory).unwrap_or(path);
+        format!("/{}", rel.to_string_lossy().replace('\\', "/"))
+    }
+
+    fn request_uri(script_name: &str, query_string: &str) -> String {
+        if query_string.is_empty() { script_name.to_string() } else { format!("{}?{}", script_name, query_string) }
     }
 
     fn program_exists(name: &str) -> bool {
@@ -353,20 +371,22 @@ impl HttpServer {
             return;
         }
 
+        let script_name = self.url_path(path);
+
         let mut cmd = Command::new("node");
         cmd.arg(&path_str)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .env("REQUEST_METHOD", "GET")
             .env("QUERY_STRING", query_string)
-            .env("SCRIPT_NAME", format!("/{}", path_str))
+            .env("SCRIPT_NAME", &script_name)
             .env("SCRIPT_FILENAME", &path_str)
             .env("DOCUMENT_ROOT", self.directory.to_string_lossy().to_string())
             .env("GATEWAY_INTERFACE", "CGI/1.1")
             .env("SERVER_SOFTWARE", "KrustyHTTP/0.1")
             .env("SERVER_NAME", "localhost")
             .env("SERVER_PORT", self.address.split(':').nth(1).unwrap_or("8080"))
-            .env("REQUEST_URI", format!("/{}", path_str));
+            .env("REQUEST_URI", Self::request_uri(&script_name, query_string));
 
         if !query_string.is_empty() {
             cmd.env("QUERY_STRING", query_string);

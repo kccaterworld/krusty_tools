@@ -1,0 +1,818 @@
+/* Reset and Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Restore room for list markers that the reset above removes */
+ol, ul {
+    padding-left: 2rem;
+}
+
+table {
+       width: 100%;
+       border-collapse: collapse;
+       margin: 1rem 0;
+       background: var(--surface);
+       border-radius: 10px;
+       overflow: hidden;
+       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+	}
+	table caption h1 {
+       color: var(--heading);
+       font-size: 1.5rem;
+       margin: 1rem 0;
+	}
+	table th, table td {
+       border: 1px solid var(--border);
+       padding: 0.75rem;
+       text-align: center;
+	}
+	table th {
+       background: linear-gradient(135deg, #2e86ab, #ff6b35);
+       color: white;
+       font-weight: 600;
+	}
+	table tr:nth-child(even) {
+       background: var(--surface-alt);
+	}
+	table tr:hover {
+       background: var(--surface-hover);
+	}
+
+:root {
+    --primary: #ff6b35;
+    --secondary: #2e86ab;
+    --dark: #1a1a2e;
+    --darker: #16213e;
+    --light: #eef0f2;
+    --accent: #ffd166;
+    --success: #06d6a0;
+    --warning: #ffd166;
+    --danger: #ef476f;
+    --text: #333;
+    --text-light: #666;
+
+    /* Theme colors (light) */
+    color-scheme: light;
+    --heading: #1a1a2e;
+    --surface: white;
+    --surface-alt: #f9f9f9;
+    --surface-hover: #f0f0f0;
+    --border: #e0e0e0;
+    --nav-bg: rgba(255, 255, 255, 0.95);
+    --page-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --feature-card-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+/* Theme colors (dark). Chosen by app.js from the switch or the system setting;
+   the media query covers the moment before app.js runs, or no JavaScript at all. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --text: #e4e4ec;
+    --text-light: #a8a8bc;
+    --light: #2a2a3e;
+    --heading: #eef0f2;
+    --surface: #1e1e2e;
+    --surface-alt: #262637;
+    --surface-hover: #2f2f44;
+    --border: #3a3a52;
+    --nav-bg: rgba(22, 22, 34, 0.95);
+    --page-bg: linear-gradient(135deg, #232a4d 0%, #2d1f3d 100%);
+    --feature-card-bg: linear-gradient(135deg, #2a2a3e 0%, #34344d 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --text: #e4e4ec;
+        --text-light: #a8a8bc;
+        --light: #2a2a3e;
+        --heading: #eef0f2;
+        --surface: #1e1e2e;
+        --surface-alt: #262637;
+        --surface-hover: #2f2f44;
+        --border: #3a3a52;
+        --nav-bg: rgba(22, 22, 34, 0.95);
+        --page-bg: linear-gradient(135deg, #232a4d 0%, #2d1f3d 100%);
+        --feature-card-bg: linear-gradient(135deg, #2a2a3e 0%, #34344d 100%);
+    }
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--page-bg);
+    min-height: 100vh;
+}
+
+/* Header and Navigation */
+header, #navbar-placeholder {
+    display: block;
+}
+
+#navbar-placeholder nav {
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+#navbar-placeholder nav ul {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+#navbar-placeholder nav a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+#navbar-placeholder nav a:hover {
+    color: var(--primary);
+}
+
+/* Dropdown Menu */
+#navbar-placeholder .dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+#navbar-placeholder .dropbtn {
+    cursor: pointer;
+}
+
+#navbar-placeholder .dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--surface);
+    min-width: 220px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    z-index: 1001;
+    padding: 0.5rem 0;
+}
+
+#navbar-placeholder .dropdown-content a {
+    color: var(--text);
+    padding: 0.75rem 1.5rem;
+    display: block;
+    font-size: 0.95rem;
+    transition: background 0.2s;
+}
+
+#navbar-placeholder .dropdown-content a:hover {
+    background: var(--surface-hover);
+    color: var(--primary);
+}
+
+#navbar-placeholder .dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Dark Mode Switch */
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.theme-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.theme-slider {
+    position: absolute;
+    inset: 0;
+    background: #c7c9d1;
+    border-radius: 28px;
+    transition: background 0.3s;
+}
+
+/* Knob with a sun (\2600) that becomes a moon (\263E) when dark */
+.theme-slider::before {
+    content: "\2600";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    color: #f4a300;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s;
+}
+
+.theme-switch input:checked + .theme-slider {
+    background: var(--secondary);
+}
+
+.theme-switch input:checked + .theme-slider::before {
+    content: "\263E";
+    color: var(--secondary);
+    transform: translateX(24px);
+}
+
+.theme-switch input:focus-visible + .theme-slider {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Hero Section */
+.hero {
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+    color: white;
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.subtitle {
+    font-size: 1.3rem;
+    margin-bottom: 2rem;
+    opacity: 0.95;
+}
+
+.badges {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.server-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(6, 214, 160, 0.2);
+    padding: 0.75rem 1.5rem;
+    border-radius: 30px;
+    border: 1px solid rgba(6, 214, 160, 0.5);
+}
+
+.status-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.online {
+    background: var(--success);
+    box-shadow: 0 0 10px var(--success);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Features Section */
+.features {
+    background: var(--surface);
+    padding: 4rem 2rem;
+    margin: 2rem auto;
+    max-width: 1200px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.features h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+    color: var(--heading);
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: var(--feature-card-bg);
+    padding: 2rem;
+    border-radius: 15px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    color: var(--heading);
+    margin-bottom: 0.5rem;
+}
+
+.feature-card p {
+    color: var(--text-light);
+}
+
+/* Chatbot Section */
+.chatbot-section {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+}
+
+.chatbot-section h2 {
+    color: white;
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.chatbot-container {
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.chat-avatar {
+    font-size: 1.5rem;
+}
+
+.chat-title {
+    font-weight: bold;
+    flex: 1;
+}
+
+.chat-messages {
+    padding: 1.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+    background: var(--surface-alt);
+}
+
+.message {
+    margin-bottom: 1rem;
+    display: flex;
+}
+
+.message.user-message {
+    justify-content: flex-end;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 0.75rem 1rem;
+    border-radius: 15px;
+    word-wrap: break-word;
+}
+
+.bot-message .message-content {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.user-message .message-content {
+    background: var(--primary);
+    color: white;
+}
+
+.chat-input-container {
+    display: flex;
+    padding: 1rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    gap: 0.5rem;
+}
+
+.chat-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border);
+    border-radius: 25px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.chat-input:focus {
+    border-color: var(--primary);
+}
+
+.send-button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.send-button:hover {
+    background: #e55a2b;
+}
+
+/* Game Section */
+.game-section {
+    background: var(--surface);
+    padding: 4rem 2rem;
+    margin: 2rem auto;
+    max-width: 1200px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.game-section h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    color: var(--heading);
+}
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: var(--light);
+    border-radius: 10px;
+}
+
+.game-stats {
+    display: flex;
+    gap: 2rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.reset-button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.reset-button:hover {
+    background: #e55a2b;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Scoped to the game board so these don't clash with the content .card below */
+.game-board .card {
+    aspect-ratio: 1;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    position: relative;
+}
+
+.game-board .card.flipped {
+    transform: rotateY(180deg);
+}
+
+.game-board .card.matched {
+    background: linear-gradient(135deg, var(--success), #05b58a);
+    cursor: default;
+}
+
+.game-board .card-front,
+.game-board .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+}
+
+.game-board .card-front {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    font-size: 3rem;
+}
+
+.game-board .card-back {
+    background: var(--surface);
+    transform: rotateY(180deg);
+    font-size: 2.5rem;
+}
+
+/* Footer */
+footer {
+    background: rgba(0, 0, 0, 0.2);
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.footer-motto {
+    margin-top: 1rem;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+/* Page Hero (for sub-pages) */
+.page-hero {
+    padding: 4rem 2rem 2rem;
+    text-align: center;
+    color: white;
+}
+
+.page-hero .hero-content h1 {
+    font-size: 2.8rem;
+}
+
+/* Content Section */
+.content-section {
+    margin: 0 auto;
+    padding: 0 2rem 2rem;
+}
+
+.card {
+    background: var(--surface);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.card h2 {
+    color: var(--heading);
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+}
+
+.card h3 {
+    color: var(--secondary);
+    margin-bottom: 0.75rem;
+    font-size: 1.2rem;
+}
+
+.card p {
+    color: var(--text-light);
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+}
+
+.card code {
+    background: var(--surface-hover);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--primary);
+}
+
+/* Code Block */
+.code-block {
+    background: #1e1e2e;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 1rem;
+}
+
+.code-block pre {
+    padding: 1.5rem;
+    overflow-x: auto;
+}
+
+.code-block code {
+    color: #cdd6f4;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    background: transparent;
+    /* Undo the inline-code padding from .card code */
+    padding: 0;
+    border-radius: 0;
+}
+
+/* SAT Tables */
+.sat-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+}
+
+.sat-table th, .sat-table td {
+    border: 1px solid var(--border);
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.sat-table th {
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: white;
+    font-weight: 600;
+}
+
+.sat-table tr:nth-child(even) {
+    background: var(--surface-alt);
+}
+
+.sat-table tr:hover {
+    background: var(--surface-hover);
+}
+
+.loading-cell {
+    color: var(--text-light);
+    font-style: italic;
+    padding: 2rem !important;
+}
+
+/* Type Filter Buttons */
+.type-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.type-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--secondary);
+    background: var(--surface);
+    color: var(--secondary);
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+}
+
+.type-btn:hover {
+    background: var(--secondary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Builder Section */
+.builder-section {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: var(--surface-alt);
+    border-radius: 10px;
+}
+
+.input-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.builder-input {
+    padding: 0.6rem 1rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.builder-input:focus {
+    border-color: var(--primary);
+}
+
+.btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.btn:hover {
+    background: #e55a2b;
+}
+
+.output-box {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    padding: 1rem;
+    border-radius: 8px;
+    min-height: 50px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+}
+
+.output-box pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    nav ul {
+        gap: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .game-board {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+    }
+
+    .game-stats {
+        gap: 1rem;
+        font-size: 0.9rem;
+    }
+}
